@@ -1,1 +1,482 @@
+//Singletom - When you want control object creation
+
+public class Singleton(){
+
+private static Singleton obj;
+
+private Singleton(){
+}
+
+public static getInstance(){
+if (obj!=null){
+return obj;
+}
+else{
+obj= new Singleton();
+return obj;
+}
+}
+
+}
+
+//Factory Method - 
+
+public interface Button {
+	void render();
+}
+
+class MacButton implements Button {
+@Override
+	void render(){
+		println("Print Mac Button");
+}}
+
+class WinButton implements Button {
+
+@Override
+	void render(){
+		println("Print Win Button")
+}}
+
+class ButtonFactory {
+    static Button create(String os) {
+        switch (os) {
+            case "Mac": return new MacButton();
+            case "Win": return new WinButton();
+            default: throw new IllegalArgumentException("Unknown OS: " + os);
+        }
+    }
+}
+
+class App {
+    public static void main(String[] args) {
+        Button obj = ButtonFactory.create("Mac");
+        obj.render();
+    }
+}
+
+
+//Abstract Factory
+
+Mac	Button	Checkbox
+Win	Button	Checkbox
+/*
+1) Create Button interface extend for MACButton and WinButton. do similar thing for CheckBox
+2) Create Factory interface(craeteButton and createCheckbox), extend for MACFactory and WindowFactory
+3) Write APP/client code where above factory methid is called
+*/
+
+/* 
+DataAccessProviderPluginDescriptor
+
+class JdbcDataAccessProviderPluginDescriptor implements DataAccessProviderPluginDescriptor
+class LdapDataAccessPluginDescriptor implements DataAccessProviderPluginDescriptor
+
+class JdbcAttributeDataAccessProvider implements AttributeDataAccessProvider, ThreadSafe -> implementation
+
+client
+AbstractDataAccessProviderFactory.java
+DataAccessProviderFactory.java:
+
+*/
+
+//Refer Button and checkbox Factory methods from above
+
+interface OsFactory {
+Button createButton();
+CheckBox craeteCheckBox();
+}
+
+class MacFactory implements OsFactory {
+
+	public Button createButton(){return new MacButton();}
+
+	public CheckBox createCheckBox() {return new MacCheckBox();}
+
+}
+
+class WinFactory implements OsFactory {
+
+	public Button createButton(){return new WinButton();}
+
+	public CheckBox createCheckBox() {return new WinCheckBox();}
+
+}
+
+//OsFactoryProvider
+class OsFactoryProvider {
+    static OsFactory create(String os) {
+        switch (os) {
+            case "Mac": return new MacFactory();
+            case "Win": return new WinFactory();
+            default: throw new IllegalArgumentException("Unknown OS: " + os);
+        }
+    }
+}
+
+
+class App {
+    public static void main(String[] args) {
+        OsFactory factory = OsFactoryProvider.create("Mac");
+
+        Button button = factory.createButton();
+        CheckBox checkBox = factory.createCheckBox();
+
+        button.render();
+        checkBox.render();
+    }
+}
+
+
+//Builder
+
+/*
+Builder - common builder interface
+Products - Car and Manual
+Concrete Builder - Automatic and Mnaual
+Director - Order of class to be build
+Client - Code is being used
+*/
+
+//Builder interface
+public interface Builder {
+void setType(String type);
+void setSeats(int seats);
+void setEngineType(String engineType);
+void setFuelType(String fuelType);
+}
+
+//Products
+
+class Car {
+private final String type;
+private final int seats;
+private final String engineType;
+private final String fuelType;
+
+Car(String type,int seats,String engineType, String fuelType ){
+this.type=type;
+this.seats=seats;
+this.engineType=engineType;
+this.fuelType=fuelType;
+}
+
+public String getType() { return type; }
+
+}
+
+class Manual {
+private final String text;
+
+Manual(String text) { this.text = text; }
+
+public String print() { return text; }
+}
+
+//Concrete Builder
+
+class CarBuilder implements Builder {
+
+private String type;
+private int seats;
+private String engineType;
+private String fuelType;
+
+@Override
+public void setType(String type){
+	this.type=type;
+}
+
+@Override
+public void setSeats(int seats){
+this.seats=seats;}
+
+@Override
+public void setEngineType(String engineType){
+this.engineType=engineType;}
+
+@Override
+public void setFuelType(String fuelType){
+this.fuelType=fuelType;}
+
+public Car getResult(){
+	return new Car(type,seats,engineType,fuelType);
+}
+}
+
+class ManualBuilder implements Builder {
+private String type;
+private int seats;
+private String engineType;
+private String fuelType;
+private String manual;
+
+@Override
+public void setType(String type){
+	this.type=type;
+}
+
+@Override
+public void setSeats(int seats){
+	this.seats=seats;}
+
+@Override
+public void setEngineType(String engineType){
+	this.engineType=engineType;}
+
+@Override
+public void setFuelType(String fuelType){
+	this.fuelType=fuelType;}
+
+	
+public Manual getResult() {
+        String text = "Car type: " + type + "\n"
+                    + "Seats: " + seats + "\n"
+                    + "Engine: " + engineType + "\n"
+                    + "Fuel: " + fuelType;
+        return new Manual(text);
+    }
+}
+
+//Director
+
+class Director{
+	public void constructSportsCar(Builder builder) {
+        builder.setType("Sports car");
+        builder.setSeats(2);
+        builder.setEngineType("3.0L V6");
+        builder.setFuelType("Petrol");
+    }
+
+    public void constructCityCar(Builder builder) {
+        builder.setType("City car");
+        builder.setSeats(4);
+        builder.setEngineType("1.2L");
+        builder.setFuelType("Diesel");
+    }
+}
+
+//Demo
+
+public class Demo {
+public static void main(String args[]){
+Director dr =new Director();
+
+//Build a car
+CarBuilder carbuilder = new CarBuilder();
+dr.constructSportsCar(carbuilder);
+Car car = carbuilder.getResult();
+System.out.println("Car built: " + car.getType());
+
+//Manual Builder
+ ManualBuilder manualBuilder = new ManualBuilder();
+ dr.constructSportsCar(manualBuilder);
+ Manual manual = manualBuilder.getResult();
+ System.out.println("\nCar manual:\n" + manual.print());
+
+}
+}
+
+
+//Adapter
+	// - Object Adapter
+	// - Class Adapter
+/*
+1) interface Payment - void pay()
+2) class CardPayment - void pay() SEK
+3) external library KlarnaSdk -> make Transactions INR
+4) To solve this problem -> need to implement object Adapter (override pay() and make transaction)
+(or) 5) implement class Adapater
+*/
+
+interface Payment {
+	void pay(double amount);
+}
+
+class CardPayment implements Payment{
+
+	@Override
+	public void pay(double amount){
+		System.out.println("Card payment in SEK::"+amount);
+	}
+}
+
+//SDK - 3rd payment
+
+class SDKPayment {
+
+	public boolean makeTransaction(long amountInINR, String currency) {
+        System.out.println("SDK charged " + amountInINR + " " + currency + " (INR)");
+        return true;
+    }
+
+}
+
+//there are mismatches pay vs makeTransaction, return type, SEK vs INR, number of parameters in method.
+// I have to implement Adapter to sync SDKPayment with CardPayment
+
+class SDKPaymentAdapter implements Payment {
+
+private static final double SEK_TO_INR = 9.0;   // example rate; in real code fetch it from a rate service
+private final SDKPayment sdk;
+
+SDKPaymentAdapter(SDKPayment sdk) {           // injected, not created inside
+        this.sdk = sdk;
+    }
+
+	@Override
+	public void pay(double amountSEK){
+		double amountInr = amountSek * SEK_TO_INR;
+		long paise = Math.round(amountInr * 100);           // unit conversion
+		
+		boolean ok = sdk.makeTransaction(paise,"INR");
+		
+		if (!ok) {                                          // adapt boolean → exception
+            throw new IllegalStateException("SDK payment failed");
+        }
+	}
+}
+
+//client
+
+class Demo {
+
+public static void main(String args[]){
+
+Payment payment;
+
+		payment = new CardPayment();
+        payment.pay(10);
+
+        payment = new SDKPaymentAdapter(new SDKPayment());
+        payment.pay(10);  //// same call; the client doesn't know about INR
+
+}
+}
+
+
+// Decorator - man wearing short - Add Winter Jacket - Add Rain Jacket
+
+/*
+1) interface Payments
+2) One class with real implementation
+3) BaseDecorator , implements Payment (protected final Payment wrapped)
+4) ConcreteDecorator, extends BaseDecorator (ConcreteDecorator(Payement wrapped) {super(wrapped)} ///logging, fraud, retry etc 
+5) Client
+*/
+
+interface Payments{
+	void pay(double amount);
+}
+
+//BaseDecorator
+
+class Cardpayment implements Payments { //IS-A
+	
+
+	@override 
+	void pay(double amount){
+		System.out.println("some base logic for payment"+ amount);
+	}
+}
+
+abstract class PaymentDecorator implements Payment { //optional, avoid wrapping object everytime
+
+	protected final Payment wrapped; //HAS-A
+	
+	PaymentDecorator(Payment wrapped){
+		this.wrapped=wrapped;
+	}
+	
+	@override
+	void pay(double amount){
+		wrapped.pay(amount);
+}
+}
+
+
+//ConcreteDecorator - Logging
+
+class PaymentLogging extends PaymentDecorator{
+
+	PaymentLogging(Payment wrapped) {super(wrapped)}
+	
+	@override 
+	void pay(double amount){
+		System.out.println("Logging");
+		System.out.println("Payment intiated");
+		wrapped.pay(amount);
+		System.out.println("Payment completed");
+	}
+	
+}
+
+// client
+
+class Demo {
+
+public static void main(String args[]){
+
+Payment payment;
+payment = new Cardpayment();
+payment.pay(10);
+
+payment = new PaymentLogging(new Cardpayment());
+payment.pay(20);
+
+}
+}
+
+
+// Proxy 
+
+
+// Facade
+
+
+// Dependency Injection : Dependency Injection (DI) means a class receives the objects it needs (its dependencies) from outside, instead of creating them itself with new.
+ /*
+ 
+ 1) Constructor injection
+ 2) Setter Injection
+ 3) Field injection (Spring)
+ 
+ */
+ 
+ 
+ //exmaple-1
+ 
+interface Payment  { void pay(double amount); }
+interface Notifier { void send(String message); }
+
+class OrderService {
+    private final Payment payment;
+    private final Notifier notifier;
+
+    OrderService(Payment payment, Notifier notifier) {   // dependencies come IN
+        this.payment = payment;
+        this.notifier = notifier;
+    }
+
+    void placeOrder(double amount) {
+        payment.pay(amount);
+        notifier.send("Order placed");
+    }
+}
+
+//example-2
+class ReportService {
+    private Exporter exporter = new PdfExporter();     // sensible default
+
+    void setExporter(Exporter exporter) {              // optional, can be changed later
+        this.exporter = exporter;
+    }
+}
+
+//example-3
+@Service
+class OrderService {
+    @Autowired private Payment payment;     // Spring sets it with reflection
+}
+
 
